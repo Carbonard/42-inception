@@ -1,38 +1,63 @@
-IMG_NGINX = nginx:inception
+IMG_NX = nginx:inception
 IMG_WP = wordpress:inception
+IMG_DB = mariadb:inception
 
-CNT_NGINX = nginx_container
+CNT_NX = nginx_container
 CNT_WP = wordpress_container
+CNT_DB = mariadb_container
 
 NET = inception_net
 
-WEB_DIR = /var/www/rselva-2.42.fr
+VOL_WP = v_wordpress
+VOL_DB = v_database
 
-run: build network
-	docker run --name $(CNT_WP) --network=$(NET) --mount type=bind,src=./volumes/website,dst=$(WEB_DIR) -d $(IMG_WP)
-	docker run --name $(CNT_NGINX) --network=$(NET) --mount type=bind,src=./volumes/website,dst=$(WEB_DIR) -p 8000:443 -d $(IMG_NGINX)
+WEB_SRC = $(VOL_WP)
+WEB_DST = /var/www/rselva-2.42.fr
+
+DB_SRC = $(VOL_DB)
+DB_DST = /var/lib/mysql
+
+run:
+	docker run --name $(CNT_DB) --network=$(NET) --env-file srcs/.env --mount type=volume,src=$(DB_SRC),dst=$(DB_DST) -d $(IMG_DB)
+	docker run --name $(CNT_WP) --network=$(NET) --env-file srcs/.env --mount type=volume,src=$(WEB_SRC),dst=$(WEB_DST) -d $(IMG_WP)
+	docker run --name $(CNT_NX) --network=$(NET) --env-file srcs/.env --mount type=volume,src=$(WEB_SRC),dst=$(WEB_DST) -d -p 8000:443 $(IMG_NX)
 
 build:
-	docker build -t $(IMG_NGINX) ./srcs/requirements/nginx/
 	docker build -t $(IMG_WP) ./srcs/requirements/wordpress/
+	docker build -t $(IMG_NX) ./srcs/requirements/nginx/
+	docker build -t $(IMG_DB) ./srcs/requirements/mariadb/
 
 network:
 	docker inspect $(NET) 2>/dev/null 1>&2 || docker network create $(NET)
 
-stop:
-	docker stop $(CNT_NGINX) $(CNT_WP)
+volumes:
+	docker inspect $(VOL_WP) 2>/dev/null 1>&2 || docker volume create $(VOL_WP)
+	docker inspect $(VOL_DB) 2>/dev/null 1>&2 || docker volume create $(VOL_DB)
 
-clean:
-	docker rm -f $(CNT_NGINX) $(CNT_WP)
+stop:
+	docker stop $(CNT_DB) $(CNT_WP) $(CNT_NX)
+
+start:
+	docker start $(CNT_DB) $(CNT_WP) $(CNT_NX)
+
+remove:
+	docker rm -f $(CNT_DB) $(CNT_WP) $(CNT_NX)
+
+clean: remove
+	docker inspect $(VOL_WP) 2>/dev/null 1>&2 && docker volume rm $(VOL_WP) || :
+	docker inspect $(VOL_DB) 2>/dev/null 1>&2 && docker volume rm $(VOL_DB) || :
 	docker inspect $(NET) 2>/dev/null 1>&2 && docker network rm $(NET) || :
 
-re: clean run
+re: clean build network volumes run
 
 logs:
-	docker logs $(CNT_NGINX)
+	docker logs $(CNT_NX)
+	@echo -e '\001\033[93m\002-----------------------------------------------\001\033[0m\002'
 	docker logs $(CNT_WP)
+	@echo -e '\001\033[93m\002-----------------------------------------------\001\033[0m\002'
+	docker logs $(CNT_DB)
 
 bash:
-	docker exec -it $(CNT_NGINX) bash
+	docker exec -it $(CNT_WP) bash
 
 .PHONY: build network run stop clean re logs bash

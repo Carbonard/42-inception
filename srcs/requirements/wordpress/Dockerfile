@@ -1,6 +1,13 @@
 FROM debian:bookworm
 
-RUN apt update && apt install -y php php-fpm netcat-openbsd
+RUN apt update && apt install -y wget php php-fpm php-mysqli vim
+
+RUN wget https://wordpress.org/latest.tar.gz && \
+    mkdir -p /var/www/rselva-2.42.fr && \
+    tar -xzf latest.tar.gz -C /var/www/rselva-2.42.fr --strip-components=1 && \
+    rm latest.tar.gz
+
+COPY conf/wp-config.php /var/www/rselva-2.42.fr/wp-config.php
 
 EXPOSE 9000
 
