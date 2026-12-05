@@ -1,5 +1,9 @@
 #!/bin/bash
 
+echo "AAAAAAAAAAAAAA!!!!!!!!!!!!"
+echo $WEB_DOMAIN
+echo "AAAAAAAAAAAAAA!!!!!!!!!!!!"
+
 if [ ! -e /etc/nginx/cert/rselva-2.42.fr.crt ]
 then
 	mkcert \

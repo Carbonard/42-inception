@@ -28,4 +28,4 @@ EXPOSE 3306
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-CMD ["mariadbd", "-u", "mysql", "--bind-address=0.0.0.0"]
+CMD ["mariadbd", "-u", "mysql", "--bind-address=0.0.0.0", "--log-slow-verbosity=ALL", "-W11", "--note-verbosity=ALL", "-v"]

@@ -1,0 +1,68 @@
+services:
+  mariadb:
+    pull_policy: never
+    build: ./requirements/mariadb
+    image: mariadb:inception
+    container_name: mariadb
+    networks:
+      - net_inception
+    volumes:
+      - wp_database:/var/lib/mysql
+    env_file:
+      - mariadb.env
+      - wordpress.env
+    environment:
+      WP_HOST: wordpress.inception_net
+  
+  wordpress:
+    pull_policy: never
+    build: ./requirements/wordpress
+    image: wordpress:inception
+    container_name: wordpress
+    networks:
+      - net_inception
+    volumes:
+      - wp_website:/var/www/rselva-2.42.fr
+    depends_on:
+      - mariadb
+    env_file: wordpress.env
+    environment:
+      DB_HOST: mariadb.inception_net
+  
+  nginx:
+    pull_policy: never
+    build: ./requirements/nginx
+    image: nginx:inception
+    container_name: nginx
+    networks:
+      - net_inception
+    volumes:
+      - wp_website:/var/www/rselva-2.42.fr
+    ports:
+      - "8000:443"
+    env_file: nginx.env
+    depends_on:
+      - wordpress
+
+
+networks:
+  net_inception:
+    name: inception_net
+
+
+volumes:
+  wp_database:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/database
+    name: wp_database
+  
+  wp_website:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/website
+    name: wp_website

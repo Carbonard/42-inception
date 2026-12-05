@@ -29,7 +29,7 @@ define( 'DB_USER', 'wp_db_user' );
 define( 'DB_PASSWORD', 'pressWord' );
 
 /** Database hostname */
-define( 'DB_HOST', 'mariadb_container.inception_net' );
+define( 'DB_HOST', 'mariadb.inception_net' );
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8mb4' );
