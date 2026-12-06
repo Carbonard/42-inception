@@ -23,17 +23,18 @@ clean:
 	$(COMPOSE) down -v
 
 fclean:
-	$(COMPOSE) down -v --rmi "all"
+	$(COMPOSE) down -v
+	sudo rm -rf $(DATA)/
 
 ffclean:
-	$(COMPOSE) down -v --rmi "all"
+	$(COMPOSE) down -v --rmi all
 	sudo rm -rf $(DATA)/
 
 re: clean all
 
-fre: fclean all
+fre: fclean build up
 
-ffre: ffclean all
+ffre: ffclean rebuild up
 
 logs:
 	$(COMPOSE) logs

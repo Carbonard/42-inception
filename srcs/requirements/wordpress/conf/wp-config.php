@@ -20,22 +20,24 @@
 
 // ** Database settings - You can get this info from your web host ** //
 /** The name of the database for WordPress */
-define( 'DB_NAME', 'wordpress_db' );
+define( 'DB_NAME', getenv('WP_DB_NAME') );
 
 /** Database username */
-define( 'DB_USER', 'wp_db_user' );
+define( 'DB_USER', getenv('WP_DB_USER') );
 
 /** Database password */
-define( 'DB_PASSWORD', 'pressWord' );
+define( 'DB_PASSWORD', file_get_contents('/run/secrets/wp_db_password') );
 
 /** Database hostname */
-define( 'DB_HOST', 'mariadb.inception_net' );
+define( 'DB_HOST', getenv('DB_HOST') );
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8mb4' );
 
 /** The database collate type. Don't change this if in doubt. */
 define( 'DB_COLLATE', '' );
+
+file_put_contents('/tmp/db_name', getenv('WP_DB_NAME'));
 
 /**#@+
  * Authentication unique keys and salts.
