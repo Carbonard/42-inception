@@ -14,6 +14,7 @@ services:
     secrets:
       - db_root_password
       - wp_db_password
+    restart: always
   
   wordpress:
     pull_policy: never
@@ -31,6 +32,7 @@ services:
       DB_HOST: mariadb.inception_net
     secrets:
       - wp_db_password
+    restart: always
   
   nginx:
     pull_policy: never
@@ -42,10 +44,11 @@ services:
     volumes:
       - wp_website:/var/www/rselva-2.42.fr
     ports:
-      - "8000:443"
+      - "443:443"
     env_file: nginx.env
     depends_on:
       - wordpress
+    restart: always
 
 
 networks:

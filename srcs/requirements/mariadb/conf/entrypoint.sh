@@ -1,19 +1,21 @@
 #!/bin/bash
 
-mariadbd -u root &
+set -e
+
+mariadbd --skip-networking &
 PID=$!
 
-while ! service mariadb status
+while ! mariadb -e "select 1;"
 do
 	sleep 1
 done
 
-if [ $(mariadb -u root -p"$(cat /run/secrets/db_root_password)" -e "SELECT user, host, password FROM mysql.user WHERE user = '${WP_DB_USER}' AND host = '${WP_HOST}';" | wc -l) -eq 0 ]
+if [ $(mariadb -u mysql -e "SELECT user, host, password FROM mysql.user WHERE user = '${WP_DB_USER}' AND host = '${WP_HOST}';" | wc -l) -eq 0 ]
 then
 
 echo "***** Creating user ${WP_DB_USER}@${WP_HOST} *****"
 
-mariadb -u root << EOF
+mariadb -u mysql  << EOF
 
 ALTER USER 'root'@'localhost' IDENTIFIED BY '$(cat /run/secrets/db_root_password)';
 
