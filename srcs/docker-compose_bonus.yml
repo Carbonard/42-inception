@@ -44,6 +44,8 @@ services:
     container_name: ftp-server
     networks:
       - net_inception
+    volumes:
+      - wp_website:/var/www/wordpress
     restart: always
     
 
