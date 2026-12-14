@@ -32,11 +32,15 @@ clean:
 
 fclean:
 	$(COMPOSE) down -v
-	sudo rm -rf $(DATA_DIR)/
+	if [ -e ./srcs/data ]; then \
+		docker run --rm --mount type=bind,src=./srcs/data/,dst=/tmp debian:bookworm bash -c 'rm -rf /tmp/*'; \
+	fi
+	rm -rf $(DATA_DIR)/
+# 	sudo rm -rf $(DATA_DIR)/
 
 ffclean:
 	$(COMPOSE) down -v --rmi all
-	sudo rm -rf $(DATA_DIR)/
+# 	sudo rm -rf $(DATA_DIR)/
 
 re: clean all
 

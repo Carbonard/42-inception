@@ -1,11 +1,18 @@
 services:
-  nginx:
+  mariadb:
     environment:
-      ADMINER_HOST: adminer
+      ADM_HOST: adminer.inception_net
+      ADM_DB_USER: rselva
+    secrets:
+      - adm_db_password
 
   wordpress:
     depends_on:
       - redis-cache
+  nginx:
+    environment:
+      ADMINER_HOST: adminer
+    depends_on: adminer
 
   redis-cache:
     pull_policy: never
@@ -23,4 +30,10 @@ services:
     container_name: adminer
     networks:
       - net_inception
+    depends_on:
+      - mariadb
     restart: always
+
+secrets:
+  adm_db_password:
+    file: ../secrets/adm_db_password.txt

@@ -1,6 +1,8 @@
 #!/bin/bash
 
+DOMAIN=$1
+
 mkcert \
-	-cert-file /etc/nginx/cert/${WEB_DOMAIN}.crt \
-	-key-file /etc/nginx/cert/${WEB_DOMAIN}.key \
-	"${WEB_DOMAIN}" "*.${WEB_DOMAIN}"
+	-cert-file /etc/nginx/cert/${DOMAIN}.crt \
+	-key-file /etc/nginx/cert/${DOMAIN}.key \
+	"${DOMAIN}" "*.${DOMAIN}"

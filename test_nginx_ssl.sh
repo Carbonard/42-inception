@@ -4,6 +4,8 @@ set -e
 
 trap 'rm -f Dockerfile test-compose.yml' EXIT
 
+make fclean bonus
+
 cat > Dockerfile << EOF
 FROM debian:bookworm
 
@@ -27,18 +29,21 @@ networks:
   net_inception:
 EOF
 
-trap 'rm -f Dockerfile test-compose.yml && docker compose -p test down' EXIT
+trap 'rm -f Dockerfile test-compose.yml rootCA.pem && docker compose -p test down' EXIT
 
 
 docker compose -p test -f srcs/docker-compose.yml -f test-compose.yml up --build -d
 
 docker compose -p test cp nginx:/var/www/.local/share/mkcert/rootCA.pem .
-docker compose -p test cp rootCA.pem mkcert:/usr/local/share/ca-certificates/rootCA.crt
+rootCA=$(cat rootCA.pem)
+docker compose -p test exec mkcert bash -c "echo "$rootCA" > /usr/local/share/ca-certificates/rootCA.crt"
 
 docker compose -p test exec mkcert update-ca-certificates
 
 docker compose -p test exec mkcert bash -c "
 getent hosts nginx | sed 's|nginx|rselva-2.42.fr|' >> /etc/hosts"
+
+docker compose -p test exec mkcert cat /etc/hosts
 
 echo '***********************************'
 
