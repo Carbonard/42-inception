@@ -8,7 +8,7 @@ services:
       - net_inception
     volumes:
       - wp_database:/var/lib/mysql
-    env_file: database.env
+    env_file: .env
     environment:
       WP_HOST: wordpress.inception_net
     secrets:
@@ -24,14 +24,15 @@ services:
     networks:
       - net_inception
     volumes:
-      - wp_website:/var/www/rselva-2.42.fr
+      - wp_website:/var/www/wordpress
     depends_on:
       - mariadb
-    env_file: database.env
+    env_file: .env
     environment:
       DB_HOST: mariadb.inception_net
     secrets:
       - wp_db_password
+      - wp_admin_password
     restart: always
   
   nginx:
@@ -42,10 +43,10 @@ services:
     networks:
       - net_inception
     volumes:
-      - wp_website:/var/www/rselva-2.42.fr
+      - wp_website:/var/www/wordpress
     ports:
       - "443:443"
-    env_file: nginx.env
+    env_file: .env
     depends_on:
       - wordpress
     restart: always
@@ -78,3 +79,5 @@ secrets:
     file: ../secrets/db_root_password.txt
   wp_db_password:
     file: ../secrets/wp_db_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt

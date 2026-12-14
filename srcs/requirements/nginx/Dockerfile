@@ -5,7 +5,8 @@ RUN apt update && apt install -y nginx=1.22.1-* mkcert
 # To avoid editing /etc/hosts
 RUN rm -rf /etc/nginx/sites-enabled/*
 
-COPY conf/rselva-2.42.fr.conf /etc/nginx/sites-enabled/rselva-2.42.fr.conf
+COPY conf/wordpress.conf /etc/nginx/sites-available/wordpress.conf
+COPY conf/adminer.conf /etc/nginx/sites-available/adminer.conf
 
 COPY conf/entrypoint.sh /usr/local/bin/entrypoint.sh
 

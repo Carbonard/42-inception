@@ -1,0 +1,26 @@
+services:
+  nginx:
+    environment:
+      ADMINER_HOST: adminer
+
+  wordpress:
+    depends_on:
+      - redis-cache
+
+  redis-cache:
+    pull_policy: never
+    build: ./requirements/bonus/redis-cache
+    image: redis-cache:inception
+    container_name: redis-cache
+    networks:
+      - net_inception
+    restart: always
+
+  adminer:
+    pull_policy: never
+    build: ./requirements/bonus/adminer
+    image: adminer:inception
+    container_name: adminer
+    networks:
+      - net_inception
+    restart: always

@@ -1,6 +1,14 @@
-COMPOSE = docker compose -f srcs/docker-compose.yml -p inception
+COMPOSE_MANDATORY = docker compose -f srcs/docker-compose.yml -p inception
+COMPOSE_BONUS = docker compose -f srcs/docker-compose.yml -f srcs/docker-compose_bonus.yml -p inception
 
-DATA = ./srcs/data
+ifeq (bonus,$(filter bonus,$(MAKECMDGOALS)))
+    COMPOSE = $(COMPOSE_BONUS)
+else
+    COMPOSE = $(COMPOSE_MANDATORY)
+endif
+
+DATA_DIR = ./srcs/data
+DATA = $(DATA_DIR)/database $(DATA_DIR)/website
 
 all: build up
 
@@ -10,7 +18,7 @@ build:
 rebuild:
 	$(COMPOSE) build --no-cache
 
-up: | $(DATA)/database $(DATA)/website
+up: | $(DATA)
 	$(COMPOSE) up -d
 
 stop:
@@ -24,11 +32,11 @@ clean:
 
 fclean:
 	$(COMPOSE) down -v
-	sudo rm -rf $(DATA)/
+	sudo rm -rf $(DATA_DIR)/
 
 ffclean:
 	$(COMPOSE) down -v --rmi all
-	sudo rm -rf $(DATA)/
+	sudo rm -rf $(DATA_DIR)/
 
 re: clean all
 
@@ -51,7 +59,15 @@ lists:
 	@echo
 	docker network ls
 
-$(DATA)/%:
+$(DATA_DIR)/%:
 	mkdir -p $@
 
-.PHONY: all build rebuild up stop down clean fclean ffclean re fre ffre logs ps lists
+ifeq ($(strip $(MAKECMDGOALS)),bonus)
+bonus: all
+else
+bonus:
+	@:
+endif
+
+
+.PHONY: all build rebuild up stop down clean fclean ffclean re fre ffre logs ps lists bonus
