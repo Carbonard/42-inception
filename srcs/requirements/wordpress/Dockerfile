@@ -1,6 +1,6 @@
 FROM debian:bookworm
 
-RUN apt update && apt install -y wget php php-fpm php-mysqli vim mariadb-server curl
+RUN apt update && apt install -y wget php php-fpm php-mysqli php-redis mariadb-server netcat-openbsd
 
 RUN wget https://wordpress.org/latest.tar.gz -O /tmp/wordpress.tar.gz
 RUN chown www-data:www-data /var/www/
@@ -13,7 +13,7 @@ RUN sed -i 's|^listen = .*|listen = 9000|' /etc/php/*/fpm/pool.d/www.conf\
  && sed -i 's|^group =.*|;group = www-data|' /etc/php/*/fpm/pool.d/www.conf\
  && sed -i 's|.*error_log.*|error_log = /dev/stderr|' /etc/php/8.2/fpm/php-fpm.conf
 
-RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar\
+RUN wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar\
  && chmod +x wp-cli.phar\
  && mv wp-cli.phar /usr/local/bin/wp
 

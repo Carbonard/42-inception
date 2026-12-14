@@ -49,7 +49,7 @@ fre: fclean build up
 ffre: ffclean rebuild up
 
 logs:
-	$(COMPOSE) logs
+	$(COMPOSE) logs $(C)
 
 ps:
 	$(COMPOSE) ps -a
@@ -62,6 +62,9 @@ lists:
 	docker volume ls
 	@echo
 	docker network ls
+
+bash:
+	$(COMPOSE) exec $(C) bash
 
 $(DATA_DIR)/%:
 	mkdir -p $@

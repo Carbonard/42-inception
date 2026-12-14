@@ -7,8 +7,11 @@ services:
       - adm_db_password
 
   wordpress:
+    environment:
+      REDIS_HOST: redis-cache
     depends_on:
       - redis-cache
+      - ftp-server
   nginx:
     environment:
       ADMINER_HOST: adminer
@@ -33,6 +36,16 @@ services:
     depends_on:
       - mariadb
     restart: always
+
+  ftp-server:
+    pull_policy: never
+    build: ./requirements/bonus/ftp-server
+    image: ftp-server:inception
+    container_name: ftp-server
+    networks:
+      - net_inception
+    restart: always
+    
 
 secrets:
   adm_db_password:
