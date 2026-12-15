@@ -1,3 +1,5 @@
+name: inception
+
 services:
   mariadb:
     pull_policy: never
@@ -8,9 +10,10 @@ services:
       - net_inception
     volumes:
       - wp_database:/var/lib/mysql
-    env_file: .env
     environment:
       WP_HOST: wordpress.inception_net
+      WP_DB_NAME: ${WP_DB_NAME}
+      WP_DB_USER: ${WP_DB_USER}
     secrets:
       - db_root_password
       - wp_db_password
@@ -27,12 +30,20 @@ services:
       - wp_website:/var/www/wordpress
     depends_on:
       - mariadb
-    env_file: .env
     environment:
       DB_HOST: mariadb.inception_net
+      WP_DB_NAME: ${WP_DB_NAME}
+      WP_DB_USER: ${WP_DB_USER}
+      WEB_DOMAIN: ${WEB_DOMAIN}
+      WEB_TITLE: ${WEB_TITLE}
+      WP_SUPER_USER: ${WP_SUPER_USER}
+      WP_SUPER_USER_EMAIL: ${WP_SUPER_USER_EMAIL}
+      WP_AUTHOR_USER: ${WP_AUTHOR_USER}
+      WP_AUTHOR_EMAIL: ${WP_AUTHOR_EMAIL}
     secrets:
       - wp_db_password
       - wp_admin_password
+      - wp_author_password
     restart: always
   
   nginx:
@@ -46,7 +57,8 @@ services:
       - wp_website:/var/www/wordpress
     ports:
       - "443:443"
-    env_file: .env
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
     depends_on:
       - wordpress
     restart: always
@@ -81,3 +93,5 @@ secrets:
     file: ../secrets/wp_db_password.txt
   wp_admin_password:
     file: ../secrets/wp_admin_password.txt
+  wp_author_password:
+    file: ../secrets/wp_author_password.txt

@@ -8,6 +8,6 @@ RUN wget  https://www.adminer.org/latest-mysql-en.php -O /var/www/adminer/index.
 
 USER www-data
 
-EXPOSE 8080
+EXPOSE 80
 
-CMD ["php", "-S", "0.0.0.0:8080", "-t", "/var/www/adminer"]
+CMD ["php", "-S", "0.0.0.0:80", "-t", "/var/www/adminer"]

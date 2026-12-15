@@ -1,5 +1,6 @@
-COMPOSE_MANDATORY = docker compose -f srcs/docker-compose.yml -p inception
-COMPOSE_BONUS = docker compose -f srcs/docker-compose.yml -f srcs/docker-compose_bonus.yml -p inception
+COMPOSE_BASE = docker compose -p inception
+COMPOSE_MANDATORY = $(COMPOSE_BASE) -f srcs/docker-compose.yml
+COMPOSE_BONUS = $(COMPOSE_MANDATORY) -f srcs/docker-compose_bonus.yml
 
 ifeq (bonus,$(filter bonus,$(MAKECMDGOALS)))
     COMPOSE = $(COMPOSE_BONUS)
@@ -22,25 +23,28 @@ up: | $(DATA)
 	$(COMPOSE) up -d
 
 stop:
-	$(COMPOSE) stop
+	$(COMPOSE_BASE) stop
 
 down:
-	$(COMPOSE) down
+	$(COMPOSE_BASE) down
 
 clean:
-	$(COMPOSE) down -v
+	$(COMPOSE_BASE) down -v
 
-fclean:
-	$(COMPOSE) down -v
+clean_volume_data:
 	if [ -e ./srcs/data ]; then \
 		docker run --rm --mount type=bind,src=./srcs/data/,dst=/tmp debian:bookworm bash -c 'rm -rf /tmp/*'; \
 	fi
 	rm -rf $(DATA_DIR)/
 # 	sudo rm -rf $(DATA_DIR)/
 
+fclean:
+	$(COMPOSE_BASE) down -v
+	$(MAKE) clean_volume_data
+
 ffclean:
-	$(COMPOSE) down -v --rmi all
-# 	sudo rm -rf $(DATA_DIR)/
+	$(COMPOSE_BONUS) down -v --rmi all
+	$(MAKE) clean_volume_data
 
 re: clean all
 
@@ -49,10 +53,10 @@ fre: fclean build up
 ffre: ffclean rebuild up
 
 logs:
-	$(COMPOSE) logs $(C)
+	$(COMPOSE_BASE) logs $(C)
 
 ps:
-	$(COMPOSE) ps -a
+	$(COMPOSE_BASE) ps -a
 
 lists:
 	docker images -a
@@ -64,7 +68,7 @@ lists:
 	docker network ls
 
 bash:
-	$(COMPOSE) exec $(C) bash
+	$(COMPOSE_BASE) exec $(C) bash
 
 $(DATA_DIR)/%:
 	mkdir -p $@
@@ -77,4 +81,4 @@ bonus:
 endif
 
 
-.PHONY: all build rebuild up stop down clean fclean ffclean re fre ffre logs ps lists bonus
+.PHONY: all build rebuild up stop down clean fclean ffclean re fre ffre logs ps lists clean_volume_data bonus

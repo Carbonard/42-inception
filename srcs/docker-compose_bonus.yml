@@ -2,7 +2,7 @@ services:
   mariadb:
     environment:
       ADM_HOST: adminer.inception_net
-      ADM_DB_USER: rselva
+      ADM_DB_USER: ${ADM_DB_USER}
     secrets:
       - adm_db_password
 
@@ -20,6 +20,7 @@ services:
     depends_on:
       - adminer
       - static-web
+      - monsta-ftp
 
   redis-cache:
     pull_policy: never
@@ -50,7 +51,11 @@ services:
       - net_inception
     volumes:
       - wp_website:/var/www/wordpress
+    environment:
+      FTP_USER: ${FTP_USER}
     restart: always
+    secrets:
+      - ftp_password
 
   monsta-ftp:
     pull_policy: never
@@ -70,10 +75,13 @@ services:
       - net_inception
     volumes:
       - ./requirements/bonus/static-web/conf/web:/var/www/static-web
-    env_file: .env
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
     restart: always
     
 
 secrets:
   adm_db_password:
     file: ../secrets/adm_db_password.txt
+  ftp_password:
+    file: ../secrets/ftp_password.txt

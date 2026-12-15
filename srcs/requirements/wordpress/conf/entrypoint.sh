@@ -37,10 +37,10 @@ then
 	--skip-email
 
 	wp user create $WP_CONFIG\
-	author\
-	author@fake.email\
+	"$WP_AUTHOR_USER"\
+	"$WP_AUTHOR_EMAIL"\
 	--role=author\
-	--user_pass="1234"
+	--user_pass="$(cat /run/secrets/wp_author_password)"
 
 	if [ -n "$REDIS_HOST" ]
 	then
