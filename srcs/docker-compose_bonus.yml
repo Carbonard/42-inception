@@ -15,7 +15,10 @@ services:
   nginx:
     environment:
       ADMINER_HOST: adminer
-    depends_on: adminer
+      STATIC_HOST: static-web
+    depends_on:
+      - adminer
+      - static-web
 
   redis-cache:
     pull_policy: never
@@ -46,6 +49,18 @@ services:
       - net_inception
     volumes:
       - wp_website:/var/www/wordpress
+    restart: always
+  
+  static-web:
+    pull_policy: never
+    build: ./requirements/bonus/static-web
+    image: static-web:inception
+    container_name: static-web
+    networks:
+      - net_inception
+    volumes:
+      - ./requirements/bonus/static-web/conf/web:/var/www/static-web
+    env_file: .env
     restart: always
     
 

@@ -7,6 +7,7 @@ RUN rm -rf /etc/nginx/sites-enabled/*
 
 COPY conf/wordpress.conf /etc/nginx/sites-available/wordpress.conf
 COPY conf/adminer.conf /etc/nginx/sites-available/adminer.conf
+COPY conf/static-web.conf /etc/nginx/sites-available/static-web.conf
 
 COPY conf/entrypoint.sh /usr/local/bin/entrypoint.sh
 
