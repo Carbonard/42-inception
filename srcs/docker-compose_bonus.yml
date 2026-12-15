@@ -16,6 +16,7 @@ services:
     environment:
       ADMINER_HOST: adminer
       STATIC_HOST: static-web
+      MFTP_HOST: monsta-ftp
     depends_on:
       - adminer
       - static-web
@@ -49,6 +50,15 @@ services:
       - net_inception
     volumes:
       - wp_website:/var/www/wordpress
+    restart: always
+
+  monsta-ftp:
+    pull_policy: never
+    build: ./requirements/bonus/monsta-ftp
+    image: monsta-ftp:inception
+    container_name: monsta-ftp
+    networks:
+      - net_inception
     restart: always
   
   static-web:
