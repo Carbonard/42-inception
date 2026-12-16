@@ -1,8 +1,10 @@
 #!/bin/bash
 
-if [ -e /run/secrets/ftp_user -a -e /run/secrets/ftp_pass ]
+if [ -n "$FTP_USER" -a -e /run/secrets/ftp_password ]
 then
-	useradd -ou 33 -m -d /home/ftpuser -s /bin/bash ftpuser
+	if ! id "$FTP_USER" &>/dev/null; then
+		useradd -o -u 33 -m -d /home/"$FTP_USER" -s /bin/bash "$FTP_USER"
+	fi
 
 	echo "$FTP_USER:$(cat /run/secrets/ftp_password)" | chpasswd
 fi
