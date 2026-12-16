@@ -53,7 +53,7 @@ then
 
 		wp config set WP_REDIS_HOST "$REDIS_HOST" $WP_CONFIG
 		wp config set WP_REDIS_PORT 6379 --raw $WP_CONFIG
-		wp config set WP_REDIS_PASSWORD '1234' $WP_CONFIG
+		wp config set WP_REDIS_PASSWORD "$(cat /run/secrets/redis_password)" $WP_CONFIG
 		# wp config set WP_REDIS_DATABASE 0 --raw
 
 		echo "Installing Redis-cache..."

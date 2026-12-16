@@ -12,6 +12,8 @@ services:
     depends_on:
       - redis-cache
       - ftp-server
+    secrets:
+      - redis_password
   nginx:
     environment:
       ADMINER_HOST: adminer
@@ -30,6 +32,8 @@ services:
     networks:
       - net_inception
     restart: always
+    secrets:
+      - redis_password
 
   adminer:
     pull_policy: never
@@ -85,3 +89,5 @@ secrets:
     file: ../secrets/adm_db_password.txt
   ftp_password:
     file: ../secrets/ftp_password.txt
+  redis_password:
+    file: ../secrets/redis_password.txt

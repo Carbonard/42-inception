@@ -9,9 +9,14 @@ RUN apt update\
  && apt install -y redis
 
 RUN sed -i 's|^bind.*|bind 0.0.0.0|' /etc/redis/redis.conf
+RUN sed -i 's|^logfile.*|logfile /dev/stdout|' /etc/redis/redis.conf
+
+COPY conf/entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 6379
 
 USER redis
 
-CMD ["redis-server", "--port", "6379", "--requirepass" , "1234", "--loglevel", "verbose"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
